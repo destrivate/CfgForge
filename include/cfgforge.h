@@ -1,8 +1,30 @@
+/**
+ * @file cfgforge.h
+ * @brief Lightweight configuration file library.
+ *
+ * CfgForge is a small, dependency-free,
+ * header-only configuration library for C.
+ *
+ * @author destrivate
+ * @version 1.0.0
+ * @license MIT
+ *
+ * @copyright Copyright (c) 2026 destrivate
+ */
+
 #pragma once
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/*
+ * ==========================================================
+ * Version
+ * ============================================================ 
+*/
+
+#define CFGFORGE_VERSION "1.0.0"
 
 #ifdef __cplusplus
 extern "C" {
