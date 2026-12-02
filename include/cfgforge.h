@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 /*
  * ==========================================================
@@ -24,7 +25,7 @@
  * ============================================================ 
 */
 
-#define CFGFORGE_VERSION "1.0.0"
+#define CFGFORGE_VERSION "1.1.0"
 
 #ifdef __cplusplus
 extern "C" {
@@ -41,14 +42,14 @@ typedef struct {
     char* file_path;
 } Cfg;
 
-static inline char* cfg_strdup(const char* s) {
+static char* cfg_strdup(const char* s) {
     size_t length = strlen(s) + 1;
     char* copy = malloc(length);
     if (copy) memcpy(copy, s, length);
     return copy;
 }
 
-static inline char* cfg_trim(char* s) {
+static char* cfg_trim(char* s) {
     while (*s == ' ' || *s == '\t') s++;
 
     char* end = s + strlen(s);
@@ -60,7 +61,10 @@ static inline char* cfg_trim(char* s) {
     return s;
 }
 
-static inline int cfg_load(Cfg* cfg, const char* path) {
+/*
+    1.0.0
+*/
+static int cfg_load(Cfg* cfg, const char* path) {
     if (!cfg || !path) return 0;
 
     cfg->entries = NULL;
@@ -135,7 +139,10 @@ error:
     return 0;
 }
 
-static inline int cfg_save(Cfg* cfg) {
+/*
+    1.0.0
+*/
+static int cfg_save(Cfg* cfg) {
     if (!cfg || !cfg->file_path) return 0;
 
     FILE* f = fopen(cfg->file_path, "w");
@@ -153,7 +160,10 @@ static inline int cfg_save(Cfg* cfg) {
     return fclose(f) == 0;
 }
 
-static inline void cfg_set(Cfg* cfg, const char* key, const char* value) {
+/*
+    1.0.0
+*/
+static void cfg_set(Cfg* cfg, const char* key, const char* value) {
     if (!cfg || !key || !value) return;
 
     for (size_t i = 0; i < cfg->count; i++) {
@@ -192,7 +202,10 @@ static inline void cfg_set(Cfg* cfg, const char* key, const char* value) {
     cfg->count++;
 }
 
-static inline char* cfg_get(Cfg* cfg, const char* key) {
+/*
+    1.0.0
+*/
+static char* cfg_get(Cfg* cfg, const char* key) {
     if (!cfg || !key) return NULL;
 
     for (size_t i = 0; i < cfg->count; i++) {
@@ -204,7 +217,10 @@ static inline char* cfg_get(Cfg* cfg, const char* key) {
     return NULL;
 }
 
-static inline void cfg_del(Cfg* cfg, const char* key) {
+/*
+    1.0.0
+*/
+static void cfg_del(Cfg* cfg, const char* key) {
     if (!cfg || !key) {
         return;
     }
@@ -222,7 +238,50 @@ static inline void cfg_del(Cfg* cfg, const char* key) {
     }
 }
 
-static inline void cfg_free(Cfg* cfg) {
+/*
+    1.1.0
+*/
+static bool cfg_get_bool(Cfg* cfg, const char* key) {
+    if (!cfg || !key) {
+        return -1;
+    }
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            const char* val = cfg->entries[i].value;
+
+            if (!val) return 0;
+            if (strcmp(val, "true") == 0) return 1;
+            if (strcmp(val, "false") == 0) return 0;
+
+            return 0;
+        }
+    }
+
+    return 0;
+}
+
+/*
+    1.1.0
+*/
+static bool cfg_has(Cfg* cfg, const char* key) {
+    if (!cfg || !key) {
+        return 0;
+    }
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+    1.0.0
+*/
+static void cfg_free(Cfg* cfg) {
     if (!cfg) return;
 
     for (size_t i = 0; i < cfg->count; i++) {
