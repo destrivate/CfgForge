@@ -25,11 +25,7 @@
  * ============================================================ 
 */
 
-#define CFGFORGE_VERSION "1.1.0"
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+#define CFGFORGE_VERSION "1.1.1"
 
 typedef struct {
     char* key;
@@ -43,10 +39,13 @@ typedef struct {
 } Cfg;
 
 static char* cfg_strdup(const char* s) {
+    /*
     size_t length = strlen(s) + 1;
-    char* copy = malloc(length);
+    char* copy = (char*)malloc(length);
     if (copy) memcpy(copy, s, length);
     return copy;
+    */
+    return strdup(s);
 }
 
 static char* cfg_trim(char* s) {
@@ -96,7 +95,7 @@ static int cfg_load(Cfg* cfg, const char* path) {
 
         if (!*key) continue;
 
-        CfgEntry* tmp = realloc(
+        CfgEntry* tmp = (CfgEntry*)realloc(
             cfg->entries,
             (cfg->count + 1) * sizeof(CfgEntry)
         );
@@ -107,8 +106,8 @@ static int cfg_load(Cfg* cfg, const char* path) {
 
         CfgEntry* e = &cfg->entries[cfg->count];
 
-        e->key = malloc(strlen(key) + 1);
-        e->value = malloc(strlen(value) + 1);
+        e->key = (char*)malloc(strlen(key) + 1);
+        e->value = (char*)malloc(strlen(value) + 1);
 
         if (!e->key || !e->value) {
             free(e->key);
@@ -185,7 +184,7 @@ static void cfg_set(Cfg* cfg, const char* key, const char* value) {
         return;
     }
 
-    CfgEntry* tmp = realloc(
+    CfgEntry* tmp = (CfgEntry*)realloc(
         cfg->entries,
         (cfg->count + 1) * sizeof(CfgEntry)
     );
@@ -296,7 +295,3 @@ static void cfg_free(Cfg* cfg) {
     cfg->count = 0;
     cfg->file_path = NULL;
 }
-
-#ifdef __cplusplus
-}
-#endif
