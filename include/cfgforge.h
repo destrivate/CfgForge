@@ -50,13 +50,10 @@ static char* cfg_strdup(const char* s) {
 
 static char* cfg_trim(char* s) {
     while (*s == ' ' || *s == '\t') s++;
-
     char* end = s + strlen(s);
-
     while (end > s && (end[-1] == ' ' || end[-1] == '\t' ||
                        end[-1] == '\r' || end[-1] == '\n'))
         *--end = '\0';
-
     return s;
 }
 
@@ -261,6 +258,23 @@ static bool cfg_get_bool(Cfg* cfg, const char* key) {
 }
 
 /*
+    1.1.1
+*/
+static int cfg_get_int(Cfg* cfg, const char* key) {
+    if (!cfg || !key) {
+        return -1;
+    }
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            return atoi(cfg->entries[i].value);
+        }
+    }
+
+    return -1;
+}
+
+/*
     1.1.0
 */
 static bool cfg_has(Cfg* cfg, const char* key) {
@@ -275,6 +289,21 @@ static bool cfg_has(Cfg* cfg, const char* key) {
     }
 
     return 0;
+}
+
+/*
+    1.1.1
+*/
+static void cfg_clear(Cfg* cfg) {
+    if (!cfg) return;
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        free(cfg->entries[i].key);
+        free(cfg->entries[i].value);
+    }
+    free(cfg->entries);
+    cfg->entries = NULL;
+    cfg->count = 0;
 }
 
 /*

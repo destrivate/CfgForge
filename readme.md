@@ -88,8 +88,10 @@ int main(void)
 | `void cfg_set(Cfg* cfg, const char* key, const char* value)` | Добавляет ключ или заменяет значение первого совпадения. | Нет. Ошибки выделения памяти не возвращаются. |
 | `char* cfg_get(Cfg* cfg, const char* key)` | Ищет ключ. | Указатель на внутреннее значение либо `NULL`. Не освобождайте указатель самостоятельно. |
 | `void cfg_del(Cfg* cfg, const char* key)` | Удаляет совпавшую пару. | Нет. |
-| `bool cfg_get_bool(Cfg* cfg, const char* key)` | Получает bool значение.(Значения пиши маленьким регистром в файле) | true/false |
+| `bool cfg_get_bool(Cfg* cfg, const char* key)` | Получает bool значение. (Значения пиши маленьким регистром в файле) | true/false |
+| `int cfg_get_int(Cfg* cfg, const char* key)` | Получает int значение. (Хавает с буквами ,но: 123abc-123, abc123-0) | Возвращает int ,при ошибках -1. |
 | `bool cfg_has(Cfg* cfg, const char* key)` | Проверяет существование ключа. | `1` существует, `0` не существует. |
+| `void cfg_clear(Cfg* cfg)`| Очищает конфиг от всех значений. | Нет. |
 | `void cfg_free(Cfg* cfg)` | Освобождает записи и путь файла. | Нет. |
 
 `CfgEntry` содержит поля `key` и `value`. `Cfg` хранит массив записей, их количество и путь файла. Перед повторным использованием объекта после `cfg_free` вызовите `cfg_load` заново.
