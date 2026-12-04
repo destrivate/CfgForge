@@ -51,10 +51,9 @@ host = localhost
 
 int main(void)
 {
-    Cfg cfg = {0};
+    Cfg cfg;
 
     if (!cfg_load(&cfg, "settings.cf")) {
-        fprintf(stderr, "Не удалось загрузить settings.cf\n");
         return 1;
     }
 
@@ -66,7 +65,6 @@ int main(void)
     cfg_set(&cfg, "retries", "5");
 
     if (!cfg_save(&cfg)) {
-        fprintf(stderr, "Не удалось сохранить settings.cf\n");
         cfg_free(&cfg);
         return 1;
     }
@@ -88,7 +86,8 @@ int main(void)
 | `char* cfg_get(Cfg* cfg, const char* key)` | Ищет ключ. | Указатель на внутреннее значение либо `NULL`. Не освобождайте указатель самостоятельно. |
 | `bool cfg_get_bool(Cfg* cfg, const char* key)` | Получает bool значение. (Значения пиши маленьким регистром в файле) | true/false |
 | `int cfg_get_int(Cfg* cfg, const char* key)` | Получает int значение. (Хавает с буквами ,но: 123abc-123, abc123-0) | Возвращает int ,при ошибках -1. |
-| `float cfg_get_float(Cfg* cfg, const char* key)` | Получает float значение. (Хавает с буквами ,но: 1.5abc-1.0, abc1.5-0) |
+| `float cfg_get_float(Cfg* cfg, const char* key)` | Получает float значение. (Хавает с буквами ,но: 1.5abc-1.0, abc1.5-0) | Возвращает float ,при ошибках 0.0f. |
+| `double cfg_get_double(Cfg* cfg, const char* key)` | Получает double значение. (Хавает с буквами ,но: 1.5abc-1.0, abc1.5-0) | Возвращает double ,при ошибках 0.0. |
 | `void cfg_del(Cfg* cfg, const char* key)` | Удаляет совпавшую пару. | Нет. |
 | `bool cfg_has(Cfg* cfg, const char* key)` | Проверяет существование ключа. | `1` существует, `0` не существует. |
 | `void cfg_clear(Cfg* cfg)`| Очищает конфиг от всех значений. | Нет. |

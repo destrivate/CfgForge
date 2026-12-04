@@ -25,7 +25,7 @@
  * ============================================================ 
 */
 
-#define CFGFORGE_VERSION "1.3.0"
+#define CFGFORGE_VERSION "1.4.0"
 
 typedef struct {
     char* key;
@@ -251,6 +251,21 @@ static float cfg_get_float(Cfg* cfg, const char* key) {
     }
 
     return 0.0f;
+}
+
+/*
+    1.4.0
+*/
+static double cfg_get_double(Cfg* cfg, const char* key) {
+    if (!cfg || !key) return 0.0;
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            return strtod(cfg->entries[i].value, NULL);
+        }
+    }
+
+    return 0.0;
 }
 
 /*
