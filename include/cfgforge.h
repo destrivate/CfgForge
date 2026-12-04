@@ -10,13 +10,13 @@
  * @license MIT
  *
  * @copyright Copyright (c) 2026 destrivate
- */
+*/
 
 #pragma once
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <string.h> 
 #include <stdbool.h>
 
 /*
@@ -25,7 +25,7 @@
  * ============================================================ 
 */
 
-#define CFGFORGE_VERSION "1.2.0"
+#define CFGFORGE_VERSION "1.3.0"
 
 typedef struct {
     char* key;
@@ -199,42 +199,6 @@ static void cfg_set(Cfg* cfg, const char* key, const char* value) {
 }
 
 /*
-    1.0.0
-*/
-static char* cfg_get(Cfg* cfg, const char* key) {
-    if (!cfg || !key) return NULL;
-
-    for (size_t i = 0; i < cfg->count; i++) {
-        if (strcmp(cfg->entries[i].key, key) == 0) {
-            return cfg->entries[i].value;
-        }
-    }
-
-    return NULL;
-}
-
-/*
-    1.0.0
-*/
-static void cfg_del(Cfg* cfg, const char* key) {
-    if (!cfg || !key) {
-        return;
-    }
-
-    for (size_t i = 0; i < cfg->count; i++) {
-        if (strcmp(cfg->entries[i].key, key) == 0) {
-            free(cfg->entries[i].key);
-            free(cfg->entries[i].value);
-
-            if (i < cfg->count - 1) {
-                memmove(&cfg->entries[i], &cfg->entries[i + 1], (cfg->count - 1 - i) * sizeof(CfgEntry));
-            }
-            cfg->count -= 1;
-        }
-    }
-}
-
-/*
     1.1.0
 */
 static bool cfg_get_bool(Cfg* cfg, const char* key) {
@@ -272,6 +236,57 @@ static int cfg_get_int(Cfg* cfg, const char* key) {
     }
 
     return -1;
+}
+
+/*
+    1.3.0
+*/
+static float cfg_get_float(Cfg* cfg, const char* key) {
+    if (!cfg || !key) return 0.0f;
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            return strtof(cfg->entries[i].value, NULL);
+        }
+    }
+
+    return 0.0f;
+}
+
+/*
+    1.0.0
+*/
+static char* cfg_get(Cfg* cfg, const char* key) {
+    if (!cfg || !key) return NULL;
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            return cfg->entries[i].value;
+        }
+    }
+
+    return NULL;
+}
+
+/*
+    1.0.0
+*/
+static void cfg_del(Cfg* cfg, const char* key) {
+    if (!cfg || !key) {
+        return;
+    }
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            free(cfg->entries[i].key);
+            free(cfg->entries[i].value);
+
+            if (i < cfg->count - 1) {
+                memmove(&cfg->entries[i], &cfg->entries[i + 1], (cfg->count - 1 - i) * sizeof(CfgEntry));
+            }
+            cfg->count -= 1;
+        }
+    }
 }
 
 /*

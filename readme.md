@@ -29,7 +29,7 @@
 Передайте в `cfg_load` новый объект, обнулённый при объявлении:
 
 ```c
-Cfg cfg = {0};
+Cfg cfg;
 ```
 
 ![Пример использования](assets/QuickStartBanner.png)
@@ -87,9 +87,10 @@ int main(void)
 | `int cfg_save(Cfg* cfg)` | Записывает пары в файл, путь к которому задан при загрузке. | `1` при успехе, `0` при ошибке. Объект остаётся у вызывающего кода. |
 | `void cfg_set(Cfg* cfg, const char* key, const char* value)` | Добавляет ключ или заменяет значение первого совпадения. | Нет. Ошибки выделения памяти не возвращаются. |
 | `char* cfg_get(Cfg* cfg, const char* key)` | Ищет ключ. | Указатель на внутреннее значение либо `NULL`. Не освобождайте указатель самостоятельно. |
-| `void cfg_del(Cfg* cfg, const char* key)` | Удаляет совпавшую пару. | Нет. |
 | `bool cfg_get_bool(Cfg* cfg, const char* key)` | Получает bool значение. (Значения пиши маленьким регистром в файле) | true/false |
 | `int cfg_get_int(Cfg* cfg, const char* key)` | Получает int значение. (Хавает с буквами ,но: 123abc-123, abc123-0) | Возвращает int ,при ошибках -1. |
+| `float cfg_get_float(Cfg* cfg, const char* key)` | Получает float значение. (Хавает с буквами ,но: 1.5abc-1.0, abc1.5-0) |
+| `void cfg_del(Cfg* cfg, const char* key)` | Удаляет совпавшую пару. | Нет. |
 | `bool cfg_has(Cfg* cfg, const char* key)` | Проверяет существование ключа. | `1` существует, `0` не существует. |
 | `void cfg_clear(Cfg* cfg)`| Очищает конфиг от всех значений. | Нет. |
 | `void cfg_free(Cfg* cfg)` | Освобождает записи и путь файла. | Нет. |
