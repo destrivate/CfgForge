@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 #include <stdbool.h>
 
 /*
@@ -25,7 +26,7 @@
  * ============================================================
 */
 
-#define CFGFORGE_VERSION "1.4.0"
+#define CFGFORGE_VERSION "2.0.0"
 
 typedef struct {
     char* key;
@@ -37,6 +38,8 @@ typedef struct {
     size_t count;
     char* file_path;
 } Cfg;
+
+static int cfg_save(Cfg* cfg);
 
 static char* cfg_strdup(const char* s) {
     /*
@@ -57,22 +60,40 @@ static char* cfg_trim(char* s) {
     return s;
 }
 
-/*
-    1.0.0
-*/
-static int cfg_load(Cfg* cfg, const char* path) {
-    if (!cfg || !path) return 0;
+static Cfg* cfg_init(const char* path) {
+    if (!path) {
+        return NULL;
+    }
+
+    Cfg* cfg = (Cfg*)malloc(sizeof(Cfg));
+    if (!cfg) {
+        return NULL;
+    }
 
     cfg->entries = NULL;
     cfg->count = 0;
     cfg->file_path = cfg_strdup(path);
-    if (!cfg->file_path) return 0;
 
     FILE* f = fopen(path, "r");
+
+    if (!cfg->file_path) {
+        if (f) fclose(f);
+        free(cfg);
+        return NULL;
+    }
+
     if (!f) {
+        if (errno == ENOENT) {
+            if (!cfg_save(cfg)) {
+                free(cfg->file_path);
+                free(cfg);
+                return NULL;
+            }
+            return cfg;
+        }
         free(cfg->file_path);
-        cfg->file_path = NULL;
-        return 0;
+        free(cfg);
+        return NULL;
     }
 
     char line[4096];
@@ -119,7 +140,7 @@ static int cfg_load(Cfg* cfg, const char* path) {
     }
 
     fclose(f);
-    return 1;
+    return cfg;
 
 error:
     fclose(f);
@@ -128,16 +149,11 @@ error:
         free(cfg->entries[i].value);
     }
     free(cfg->entries);
-    cfg->entries = NULL;
-    cfg->count = 0;
     free(cfg->file_path);
-    cfg->file_path = NULL;
-    return 0;
+    free(cfg);
+    return NULL;
 }
 
-/*
-    1.0.0
-*/
 static int cfg_save(Cfg* cfg) {
     if (!cfg || !cfg->file_path) return 0;
 
@@ -156,9 +172,6 @@ static int cfg_save(Cfg* cfg) {
     return fclose(f) == 0;
 }
 
-/*
-    1.0.0
-*/
 static void cfg_set(Cfg* cfg, const char* key, const char* value) {
     if (!cfg || !key || !value) return;
 
@@ -198,9 +211,6 @@ static void cfg_set(Cfg* cfg, const char* key, const char* value) {
     cfg->count++;
 }
 
-/*
-    1.1.0
-*/
 static bool cfg_get_bool(Cfg* cfg, const char* key) {
     if (!cfg || !key) {
         return -1;
@@ -221,9 +231,6 @@ static bool cfg_get_bool(Cfg* cfg, const char* key) {
     return 0;
 }
 
-/*
-    1.1.1
-*/
 static int cfg_get_int(Cfg* cfg, const char* key) {
     if (!cfg || !key) {
         return -1;
@@ -238,9 +245,6 @@ static int cfg_get_int(Cfg* cfg, const char* key) {
     return -1;
 }
 
-/*
-    1.3.0
-*/
 static float cfg_get_float(Cfg* cfg, const char* key) {
     if (!cfg || !key) return 0.0f;
 
@@ -253,9 +257,6 @@ static float cfg_get_float(Cfg* cfg, const char* key) {
     return 0.0f;
 }
 
-/*
-    1.4.0
-*/
 static double cfg_get_double(Cfg* cfg, const char* key) {
     if (!cfg || !key) return 0.0;
 
@@ -268,9 +269,6 @@ static double cfg_get_double(Cfg* cfg, const char* key) {
     return 0.0;
 }
 
-/*
-    1.0.0
-*/
 static char* cfg_get(Cfg* cfg, const char* key) {
     if (!cfg || !key) return NULL;
 
@@ -283,9 +281,6 @@ static char* cfg_get(Cfg* cfg, const char* key) {
     return NULL;
 }
 
-/*
-    1.0.0
-*/
 static void cfg_del(Cfg* cfg, const char* key) {
     if (!cfg || !key) {
         return;
@@ -304,9 +299,6 @@ static void cfg_del(Cfg* cfg, const char* key) {
     }
 }
 
-/*
-    1.1.0
-*/
 static bool cfg_has(Cfg* cfg, const char* key) {
     if (!cfg || !key) {
         return 0;
@@ -321,9 +313,6 @@ static bool cfg_has(Cfg* cfg, const char* key) {
     return 0;
 }
 
-/*
-    1.1.1
-*/
 static void cfg_clear(Cfg* cfg) {
     if (!cfg) return;
 
@@ -336,9 +325,6 @@ static void cfg_clear(Cfg* cfg) {
     cfg->count = 0;
 }
 
-/*
-    1.0.0
-*/
 static void cfg_free(Cfg* cfg) {
     if (!cfg) return;
 
