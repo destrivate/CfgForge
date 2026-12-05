@@ -16,13 +16,13 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h> 
+#include <string.h>
 #include <stdbool.h>
 
 /*
  * ==========================================================
  * Version
- * ============================================================ 
+ * ============================================================
 */
 
 #define CFGFORGE_VERSION "1.4.0"
@@ -345,7 +345,7 @@ static void cfg_free(Cfg* cfg) {
     for (size_t i = 0; i < cfg->count; i++) {
         free(cfg->entries[i].key);
         free(cfg->entries[i].value);
-        
+
     }
 
     free(cfg->entries);
