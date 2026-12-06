@@ -49,38 +49,25 @@ host = localhost
 #include "cfgforge.h"
 #include <stdio.h>
 
-int main(void)
-{
-    Cfg cfg;
-
-    if (!cfg_load(&cfg, "settings.cf")) {
-        return 1;
+int main() {
+    Cfg* cfg = cfg_init("test.txt");
+    if (cfg == NULL) {
+        return 0;
     }
 
-    char *name = cfg_get(&cfg, "name");
-    if (name) {
-        printf("name=%s\n", name);
-    }
+    cfg_set(cfg, "test", "123");
 
-    cfg_set(&cfg, "retries", "5");
+    cfg_save(cfg);
 
-    if (!cfg_save(&cfg)) {
-        cfg_free(&cfg);
-        return 1;
-    }
-
-    cfg_free(&cfg);
-    return 0;
+    cfg_free(cfg);
 }
 ```
-
-При ошибке `cfg_load` освобождает выделенную память сам. После успешной загрузки вызовите `cfg_free`, в том числе если `cfg_save` завершился ошибкой.
 
 ![API](assets/APIReferenceBanner.png)
 
 | Сигнатура | Назначение | Результат |
 |---|---|---|
-| `int cfg_load(Cfg* cfg, const char* path)` | Загружает пары из файла и сохраняет его путь в `cfg`. | `1` при успехе, `0` при ошибке. При ошибке освобождает выделенную память. |
+| `int cfg_init(const char* path)` | Загружает пары из файла. | Возвращает Cfg* ,при ошибке NULL |
 | `int cfg_save(Cfg* cfg)` | Записывает пары в файл, путь к которому задан при загрузке. | `1` при успехе, `0` при ошибке. Объект остаётся у вызывающего кода. |
 | `void cfg_set(Cfg* cfg, const char* key, const char* value)` | Добавляет ключ или заменяет значение первого совпадения. | Нет. Ошибки выделения памяти не возвращаются. |
 | `char* cfg_get(Cfg* cfg, const char* key)` | Ищет ключ. | Указатель на внутреннее значение либо `NULL`. Не освобождайте указатель самостоятельно. |
