@@ -1,4 +1,4 @@
-/**
+/*
  * @file cfgforge.h
  * @brief Lightweight configuration file library.
  *
@@ -295,6 +295,7 @@ static void cfg_del(Cfg* cfg, const char* key) {
                 memmove(&cfg->entries[i], &cfg->entries[i + 1], (cfg->count - 1 - i) * sizeof(CfgEntry));
             }
             cfg->count -= 1;
+            return;
         }
     }
 }
