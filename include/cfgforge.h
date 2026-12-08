@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +27,7 @@
  * ============================================================
 */
 
-#define CFGFORGE_VERSION "2.0.1"
+#define CFGFORGE_VERSION "2.1.0"
 
 typedef struct {
     char* key;
@@ -211,6 +212,35 @@ static void cfg_set(Cfg* cfg, const char* key, const char* value) {
     cfg->count++;
 }
 
+static int cfg_has(Cfg* cfg, const char* key) {
+    if (!cfg || !key) {
+        return 0;
+    }
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, key) == 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+static void cfg_rename(Cfg* cfg, const char* old_key, const char* new_key) {
+    if (!cfg || !old_key || !new_key) {
+        return;
+    }
+
+    for (size_t i = 0; i < cfg->count; i++) {
+        if (strcmp(cfg->entries[i].key, old_key) == 0) {
+            if (!cfg_has(cfg, new_key)){
+                cfg->entries[i].key = cfg_strdup(new_key);
+                return;
+            }
+        }
+    }
+}
+
 static bool cfg_get_bool(Cfg* cfg, const char* key) {
     if (!cfg || !key) {
         return -1;
@@ -300,19 +330,6 @@ static void cfg_del(Cfg* cfg, const char* key) {
     }
 }
 
-static bool cfg_has(Cfg* cfg, const char* key) {
-    if (!cfg || !key) {
-        return 0;
-    }
-
-    for (size_t i = 0; i < cfg->count; i++) {
-        if (strcmp(cfg->entries[i].key, key) == 0) {
-            return 1;
-        }
-    }
-
-    return 0;
-}
 
 static void cfg_clear(Cfg* cfg) {
     if (!cfg) return;

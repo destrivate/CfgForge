@@ -77,6 +77,7 @@ int main() {
 | `double cfg_get_double(Cfg* cfg, const char* key)` | Получает double значение. (Хавает с буквами ,но: 1.5abc-1.0, abc1.5-0) | Возвращает double ,при ошибках 0.0. |
 | `void cfg_del(Cfg* cfg, const char* key)` | Удаляет совпавшую пару. | Нет. |
 | `bool cfg_has(Cfg* cfg, const char* key)` | Проверяет существование ключа. | `1` существует, `0` не существует. |
+| `void cfg_rename(Cfg* cfg, const char* old_key, const char* new_key)` | Переименовывает ключ. | Нет. |
 | `void cfg_clear(Cfg* cfg)`| Очищает конфиг от всех значений. | Нет. |
 | `void cfg_free(Cfg* cfg)` | Освобождает записи и путь файла. | Нет. |
 
