@@ -1,6 +1,6 @@
-/*
+/**
  * @file iniforge.h
- * @brief A lightweight library for working with INI configuration files.
+ * @brief A header-only C library for reading, editing, and saving INI configuration files.
  *
  * A lightweight library for working with INI configuration files,
  *
