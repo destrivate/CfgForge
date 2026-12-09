@@ -26,7 +26,7 @@
  * ==========================================================
 */
 
-#define CFGFORGE_VERSION "3.0.0"
+#define CFGFORGE_VERSION "3.0.1"
 
 typedef struct {
     char* key;
