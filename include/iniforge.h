@@ -26,7 +26,7 @@
  * ==========================================================
 */
 
-#define CFGFORGE_VERSION "3.0.1"
+#define CFGFORGE_VERSION "3.1.0"
 
 typedef struct {
     char* key;
@@ -56,6 +56,7 @@ static char* cfg_trim(char* str);
 /* Section operations */
 static CfgSection* cfg_find_section(Cfg* cfg, const char* name);
 static CfgSection* cfg_create_section(Cfg* cfg, const char* name);
+static void cfg_del_section(Cfg* cfg, const char* name);
 
 /* Configuration operations */
 static void cfg_set(Cfg* cfg, const char* section, const char* key, const char* value);
@@ -145,6 +146,30 @@ static CfgSection* cfg_create_section(
     cfg->count++;
 
     return sec;
+}
+
+static void cfg_del_section(
+    Cfg* cfg,
+    const char* name
+) {
+    if (!cfg || !name || !*name) return;
+
+    CfgSection* existing = cfg_find_section(cfg, name);
+    if (!existing) return;
+
+    for (size_t i = 0; i < existing->count; i++) {
+        free(existing->entries[i].key);
+        free(existing->entries[i].value);
+    }
+
+    free(existing->entries);
+    free(existing->section);
+
+    for (size_t i = existing->count; i < cfg->count - 1; i++) {
+        cfg->sections[i] = cfg->sections[i + 1];
+    }
+
+    cfg->count--;
 }
 
 static Cfg* cfg_init(const char* path) {

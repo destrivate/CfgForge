@@ -77,6 +77,7 @@ int main() {
 | `void cfg_rename(Cfg* cfg, const char* section, const char* old_key, const char* new_key)` | Переименовывает ключ в указанной секции. | Нет. |
 | `CfgSection* cfg_find_section(Cfg* cfg, const char* name)` | Ищет секцию по имени. | Указатель на секцию либо `NULL`. |
 | `CfgSection* cfg_create_section(Cfg* cfg, const char* name)` | Создаёт секцию. Если она уже существует, возвращает существующую. | Указатель на секцию либо `NULL` при ошибке. |
+| `void cfg_del_section(Cfg* cfg, const char* name)` | Удаляет секцию | Нет. |
 | `void cfg_clear(Cfg* cfg)` | Очищает все значения во всех секциях. | Нет. |
 | `void cfg_free(Cfg* cfg)` | Освобождает записи, секции и путь файла. | Нет. |
 
