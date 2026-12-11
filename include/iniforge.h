@@ -5,7 +5,7 @@
  * A lightweight library for working with INI configuration files,
  *
  * @author destrivate
- * @version 3.0.0
+ * @version 3.2.0
  * @license MIT
  *
  * @copyright Copyright (c) 2026 destrivate
@@ -26,7 +26,7 @@
  * ==========================================================
 */
 
-#define CFGFORGE_VERSION "3.1.0"
+#define CFGFORGE_VERSION "3.2.0"
 
 typedef struct {
     char* key;
@@ -157,6 +157,8 @@ static void cfg_del_section(
     CfgSection* existing = cfg_find_section(cfg, name);
     if (!existing) return;
 
+    size_t idx = (size_t)(existing - cfg->sections);
+
     for (size_t i = 0; i < existing->count; i++) {
         free(existing->entries[i].key);
         free(existing->entries[i].value);
@@ -165,7 +167,7 @@ static void cfg_del_section(
     free(existing->entries);
     free(existing->section);
 
-    for (size_t i = existing->count; i < cfg->count - 1; i++) {
+    for (size_t i = idx; i < cfg->count - 1; i++) {
         cfg->sections[i] = cfg->sections[i + 1];
     }
 
@@ -603,3 +605,18 @@ static void cfg_free(Cfg* cfg) {
     free(cfg->file_path);
     free(cfg);
 }
+
+#if defined(__GNUC__) || defined(__clang__)
+
+static Cfg* _iniforge_active_cfg = NULL;
+
+__attribute__((destructor))
+static void _iniforge_auto_cleanup(void) {
+    if (_iniforge_active_cfg) {
+        Cfg* tmp = _iniforge_active_cfg;
+        _iniforge_active_cfg = NULL;
+        cfg_free(tmp);
+    }
+}
+
+#endif

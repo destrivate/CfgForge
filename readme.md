@@ -52,7 +52,14 @@ int main() {
         return 0;
     }
 
-    cfg_get(cfg,"SECTION","name");
+    /*
+     * Для версий 3.2.0 и выше (только для компиляторов GCC и Clang):
+     * Можно присвоить _iniforge_active_cfg = cfg; — память очистится автоматически
+     * при штатном завершении программы (через return из main() или вызов exit()).
+     */
+
+    
+    cfg_get(cfg,"SECTION","test");
 
     cfg_save(cfg);
 
